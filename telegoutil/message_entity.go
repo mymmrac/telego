@@ -44,218 +44,202 @@ func (c MessageEntityCollection) SetOffset(offset int) {
 	}
 }
 
+func (c MessageEntityCollection) with(entity telego.MessageEntity) MessageEntityCollection {
+	entities := make([]telego.MessageEntity, len(c.entities), len(c.entities)+1)
+	copy(entities, c.entities)
+	c.entities = append(entities, entity)
+	return c
+}
+
 // Mention assigns mention entity and returns a new collection
 func (c MessageEntityCollection) Mention() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeMention,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Hashtag assigns hashtag entity and returns a new collection
 func (c MessageEntityCollection) Hashtag() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeHashtag,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Cashtag assigns cashtag entity and returns a new collection
 func (c MessageEntityCollection) Cashtag() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeCashtag,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // BotCommand assigns bot command entity and returns a new collection
 func (c MessageEntityCollection) BotCommand() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeBotCommand,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // URL assigns url entity and returns a new collection
 func (c MessageEntityCollection) URL() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeURL,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Email assigns email entity and returns a new collection
 func (c MessageEntityCollection) Email() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeEmail,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // PhoneNumber assigns phone number entity and returns a new collection
 func (c MessageEntityCollection) PhoneNumber() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypePhoneNumber,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // BankCardNumber assigns bank card number entity and returns a new collection
 func (c MessageEntityCollection) BankCardNumber() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeBankCardNumber,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // TonAddress assigns TON address entity and returns a new collection
 func (c MessageEntityCollection) TonAddress() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeTonAddress,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Bold assigns bold entity and returns a new collection
 func (c MessageEntityCollection) Bold() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeBold,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Italic assigns italic entity and returns a new collection
 func (c MessageEntityCollection) Italic() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeItalic,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Underline assigns underline entity and returns a new collection
 func (c MessageEntityCollection) Underline() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeUnderline,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Strikethrough assigns strikethrough entity and returns a new collection
 func (c MessageEntityCollection) Strikethrough() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeStrikethrough,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Spoiler assigns spoiler entity and returns a new collection
 func (c MessageEntityCollection) Spoiler() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeSpoiler,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Blockquote assigns blockquote entity and returns a new collection
 func (c MessageEntityCollection) Blockquote() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeBlockquote,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // ExpandableBlockquote assigns expandable blockquote entity and returns a new collection
 func (c MessageEntityCollection) ExpandableBlockquote() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeExpandableBlockquote,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Code assigns code entity and returns a new collection
 func (c MessageEntityCollection) Code() MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeCode,
 		Length: UTF16TextLen(c.text),
 	})
-	return c
 }
 
 // Pre assigns pre entity with language and returns a new collection
 func (c MessageEntityCollection) Pre(language string) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:     telego.EntityTypePre,
 		Length:   UTF16TextLen(c.text),
 		Language: language,
 	})
-	return c
 }
 
 // TextLink assigns text link entity with URL and returns a new collection
 func (c MessageEntityCollection) TextLink(url string) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeTextLink,
 		Length: UTF16TextLen(c.text),
 		URL:    url,
 	})
-	return c
 }
 
 // TextMention assigns text mention entity with user and returns a new collection
 func (c MessageEntityCollection) TextMention(user *telego.User) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeTextMention,
 		Length: UTF16TextLen(c.text),
 		User:   user,
 	})
-	return c
 }
 
 // TextMentionWithID assigns text mention entity with just user ID and returns a new collection
 func (c MessageEntityCollection) TextMentionWithID(userID int64) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:   telego.EntityTypeTextMention,
 		Length: UTF16TextLen(c.text),
 		User:   &telego.User{ID: userID},
 	})
-	return c
 }
 
 // CustomEmoji assigns custom emoji entity and returns a new collection
 func (c MessageEntityCollection) CustomEmoji(emojiID string) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:          telego.EntityTypeCustomEmoji,
 		Length:        UTF16TextLen(c.text),
 		CustomEmojiID: emojiID,
 	})
-	return c
 }
 
 // DateTime assigns date-time entity and returns a new collection
 func (c MessageEntityCollection) DateTime(unixTime int64, format string) MessageEntityCollection {
-	c.entities = append(c.entities, telego.MessageEntity{
+	return c.with(telego.MessageEntity{
 		Type:           telego.EntityTypeDateTime,
 		Length:         UTF16TextLen(c.text),
 		UnixTime:       unixTime,
 		DateTimeFormat: format,
 	})
-	return c
 }
 
 // MessageEntities converts entity collections into the text and slice of [telego.MessageEntity] associated with text
