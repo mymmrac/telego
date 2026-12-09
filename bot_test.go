@@ -723,6 +723,36 @@ func TestBot_ID_and_Username(t *testing.T) {
 	assert.Equal(t, int64(123), id)
 }
 
+func TestBot_ID_and_Username_retry_after_error(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	m := newMockedBot(ctrl)
+
+	m.MockRequestConstructor.EXPECT().
+		JSONRequest(nil).
+		Return(&ta.RequestData{}, nil).
+		Times(3)
+
+	gomock.InOrder(
+		m.MockAPICaller.EXPECT().
+			Call(gomock.Any(), gomock.Any(), gomock.Any()).
+			Return(nil, errTest).
+			Times(2),
+		m.MockAPICaller.EXPECT().
+			Call(gomock.Any(), gomock.Any(), gomock.Any()).
+			Return(telegoResponse(t, &User{
+				ID:       123,
+				Username: "test",
+			}), nil),
+	)
+
+	assert.Zero(t, m.Bot.ID())
+	assert.Empty(t, m.Bot.Username())
+
+	assert.Equal(t, "test", m.Bot.Username())
+	assert.Equal(t, int64(123), m.Bot.ID())
+	assert.Equal(t, "test", m.Bot.Username())
+}
+
 func Test_logRequestWithFiles(t *testing.T) {
 	debug := &strings.Builder{}
 	parameters := map[string]string{
