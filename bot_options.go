@@ -138,9 +138,9 @@ func WithHealthCheck(ctx context.Context) BotOption {
 			return err
 		}
 
-		bot.myOnce.Do(func() {})
 		bot.myID = me.ID
 		bot.myUsername = me.Username
+		bot.myResolved = true
 		return nil
 	}
 }

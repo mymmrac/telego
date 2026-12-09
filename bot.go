@@ -56,7 +56,8 @@ type Bot struct {
 
 	running atomic.Int32
 
-	myOnce     sync.Once
+	myMutex    sync.Mutex
+	myResolved bool
 	myID       int64
 	myUsername string
 }
@@ -132,27 +133,40 @@ func (b *Bot) Logger() Logger {
 	return b.log
 }
 
-// updateMe updates bot ID and username
-func (b *Bot) updateMe() {
+// me returns bot ID and username by calling [Bot.GetMe] method until it succeeds once, failed calls are not cached
+func (b *Bot) me() (int64, string) {
+	b.myMutex.Lock()
+	defer b.myMutex.Unlock()
+
+	if b.myResolved {
+		return b.myID, b.myUsername
+	}
+
 	me, err := b.GetMe(context.Background())
 	if err != nil {
 		b.log.Errorf("Error on get me: %s", err)
-	} else {
-		b.myID = me.ID
-		b.myUsername = me.Username
+		return 0, ""
 	}
+
+	b.myID = me.ID
+	b.myUsername = me.Username
+	b.myResolved = true
+
+	return b.myID, b.myUsername
 }
 
-// ID returns bot ID by calling [Bot.GetMe] method once, if error occurs ID will be 0
+// ID returns bot ID by calling [Bot.GetMe] method, successful result is cached, if error occurs ID will be 0 and
+// the next call will try again
 func (b *Bot) ID() int64 {
-	b.myOnce.Do(b.updateMe)
-	return b.myID
+	id, _ := b.me()
+	return id
 }
 
-// Username returns bot username by calling [Bot.GetMe] method once, if error occurs username will be empty
+// Username returns bot username by calling [Bot.GetMe] method, successful result is cached, if error occurs username
+// will be empty and the next call will try again
 func (b *Bot) Username() string {
-	b.myOnce.Do(b.updateMe)
-	return b.myUsername
+	_, username := b.me()
+	return username
 }
 
 // FileDownloadURL returns URL that can be used to download a file by its file path retrieved from [Bot.GetFile] method
