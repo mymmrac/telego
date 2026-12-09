@@ -3,7 +3,7 @@ module github.com/mymmrac/telego
 go 1.26.11
 
 require (
-	github.com/bytedance/sonic v1.15.5
+	github.com/bytedance/sonic v1.16.0
 	github.com/goccy/go-json v0.12.0
 	github.com/stretchr/testify v1.12.1
 	github.com/valyala/fasthttp v1.81.0
