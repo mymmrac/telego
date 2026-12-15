@@ -56,7 +56,8 @@ type Bot struct {
 
 	running atomic.Int32
 
-	myOnce     sync.Once
+	myLock     sync.Mutex
+	myResolved atomic.Bool
 	myID       int64
 	myUsername string
 }
@@ -134,24 +135,42 @@ func (b *Bot) Logger() Logger {
 
 // updateMe updates bot ID and username
 func (b *Bot) updateMe() {
+	if b.myResolved.Load() {
+		return
+	}
+
+	b.myLock.Lock()
+	defer b.myLock.Unlock()
+
+	if b.myResolved.Load() {
+		return
+	}
+
 	me, err := b.GetMe(context.Background())
 	if err != nil {
 		b.log.Errorf("Error on get me: %s", err)
 	} else {
 		b.myID = me.ID
 		b.myUsername = me.Username
+		b.myResolved.Store(true)
 	}
 }
 
-// ID returns bot ID by calling [Bot.GetMe] method once, if error occurs ID will be 0
+// ID returns bot ID by calling [Bot.GetMe] method once, if error occurs ID will be 0.
+// Note: To ensure that ID is always valid, best to use [WithHealthCheck] option when creating bot as it ensures that
+// bot is created only if [Bot.GetMe] is called without errors.
 func (b *Bot) ID() int64 {
-	b.myOnce.Do(b.updateMe)
+	b.updateMe()
 	return b.myID
 }
 
-// Username returns bot username by calling [Bot.GetMe] method once, if error occurs username will be empty
+// Username returns bot username by calling [Bot.GetMe] method once, if error occurs username will be empty.
+// Note: To ensure that username is always valid, best to use [WithHealthCheck] option when creating bot as it ensures
+// that bot is created only if [Bot.GetMe] is called without errors.
+//
+// Warning: As per Telegram Bot API documentation, username is not guaranteed to be always present.
 func (b *Bot) Username() string {
-	b.myOnce.Do(b.updateMe)
+	b.updateMe()
 	return b.myUsername
 }
 
