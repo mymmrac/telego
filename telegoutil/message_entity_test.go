@@ -171,3 +171,21 @@ func TestEntityLength(t *testing.T) {
 		Length: 2,
 	}, entities[5]) // "世界"
 }
+
+func TestMessageEntityCollection_Clone(t *testing.T) {
+	base := Entity(text1).Bold().Italic()
+
+	code := base.Clone().Code()
+	spoiler := base.Clone().Spoiler()
+
+	codeEntities := code.Entities()
+	require.Len(t, codeEntities, 3)
+	assert.Equal(t, telego.EntityTypeCode, codeEntities[2].Type)
+
+	spoilerEntities := spoiler.Entities()
+	require.Len(t, spoilerEntities, 3)
+	assert.Equal(t, telego.EntityTypeSpoiler, spoilerEntities[2].Type)
+
+	baseEntities := base.Entities()
+	require.Len(t, baseEntities, 2)
+}

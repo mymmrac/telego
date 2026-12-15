@@ -2,6 +2,7 @@ package telegoutil
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/mymmrac/telego"
@@ -35,6 +36,15 @@ func (c MessageEntityCollection) Text() string {
 // Entities return message entities associated with a collection
 func (c MessageEntityCollection) Entities() []telego.MessageEntity {
 	return c.entities
+}
+
+// Clone returns a copy of MessageEntityCollection.
+// Note: [telego.MessageEntity] itself contains a pointer to [telego.User], it is not cloned.
+func (c MessageEntityCollection) Clone() MessageEntityCollection {
+	return MessageEntityCollection{
+		text:     c.text,
+		entities: slices.Clone(c.entities),
+	}
 }
 
 // SetOffset sets offset for all entities
