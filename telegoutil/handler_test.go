@@ -115,3 +115,14 @@ func TestParseCommandPayload(t *testing.T) {
 		})
 	}
 }
+
+func TestParseCommandTrailingWhitespace(t *testing.T) {
+	for _, text := range []string{"/test ", "/test\n", "/test@user  ", "/test \t"} {
+		cmd, username, args := ParseCommand(text)
+		assert.Equal(t, "test", cmd, text)
+		assert.Empty(t, args, text)
+		if text == "/test@user  " {
+			assert.Equal(t, "user", username)
+		}
+	}
+}
