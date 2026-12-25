@@ -39,12 +39,15 @@ type Error struct {
 }
 
 // Error converts Error to human-readable string
-func (a *Error) Error() string {
-	if a.Parameters != nil {
-		return fmt.Sprintf("%d %q, migrate to chat ID: %d, retry after: %d",
-			a.ErrorCode, a.Description, a.Parameters.MigrateToChatID, a.Parameters.RetryAfter)
+func (e *Error) Error() string {
+	if e == nil {
+		return "<nil>"
 	}
-	return fmt.Sprintf("%d %q", a.ErrorCode, a.Description)
+	if e.Parameters != nil {
+		return fmt.Sprintf("%d %q, migrate to chat ID: %d, retry after: %d",
+			e.ErrorCode, e.Description, e.Parameters.MigrateToChatID, e.Parameters.RetryAfter)
+	}
+	return fmt.Sprintf("%d %q", e.ErrorCode, e.Description)
 }
 
 // ResponseParameters - Describes why a request was unsuccessful.
