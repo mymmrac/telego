@@ -1,6 +1,7 @@
 package telego
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -93,6 +94,67 @@ func TestBot_UpdatesViaWebhook(t *testing.T) {
 			require.True(t, ok)
 			update.ctx = nil
 			assert.Equal(t, expectedUpdate, update)
+		case <-time.After(timeout):
+			t.Fatalf("Timeout")
+		}
+	})
+
+	t.Run("error_update_after_stop", func(t *testing.T) {
+		b, err := NewBot(validToken, WithDiscardLogger())
+		require.NoError(t, err)
+
+		ctx, cancel := context.WithCancel(t.Context())
+
+		var webhookHandler WebhookHandler
+		updates, err := b.UpdatesViaWebhook(ctx, func(handler WebhookHandler) error {
+			webhookHandler = handler
+			return nil
+		})
+		require.NoError(t, err)
+
+		cancel()
+
+		select {
+		case _, ok := <-updates:
+			require.False(t, ok)
+		case <-time.After(timeout):
+			t.Fatalf("Timeout")
+		}
+
+		assert.NotPanics(t, func() {
+			err = webhookHandler(t.Context(), []byte(`{"update_id":1}`))
+		})
+		require.ErrorIs(t, err, context.Canceled)
+	})
+
+	t.Run("error_stop_while_sending_update", func(t *testing.T) {
+		b, err := NewBot(validToken, WithDiscardLogger())
+		require.NoError(t, err)
+
+		ctx, cancel := context.WithCancel(t.Context())
+
+		var webhookHandler WebhookHandler
+		_, err = b.UpdatesViaWebhook(ctx, func(handler WebhookHandler) error {
+			webhookHandler = handler
+			return nil
+		}, WithWebhookBuffer(0))
+		require.NoError(t, err)
+
+		handlerErr := make(chan error, 1)
+		go func() {
+			var hErr error
+			assert.NotPanics(t, func() {
+				hErr = webhookHandler(t.Context(), []byte(`{"update_id":1}`))
+			})
+			handlerErr <- hErr
+		}()
+
+		time.Sleep(time.Millisecond * 10) // Wait for the handler to block on sending
+		cancel()
+
+		select {
+		case err = <-handlerErr:
+			require.ErrorIs(t, err, context.Canceled)
 		case <-time.After(timeout):
 			t.Fatalf("Timeout")
 		}
