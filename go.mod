@@ -6,7 +6,7 @@ require (
 	github.com/bytedance/sonic v1.16.0
 	github.com/goccy/go-json v0.12.0
 	github.com/stretchr/testify v1.12.1
-	github.com/valyala/fasthttp v1.84.0
+	github.com/valyala/fasthttp v1.85.0
 	github.com/valyala/fastjson v1.6.10
 	go.uber.org/mock v0.6.0
 )
