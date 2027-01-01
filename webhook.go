@@ -3,6 +3,7 @@ package telego
 import (
 	"context"
 	"fmt"
+	"sync"
 
 	"github.com/mymmrac/telego/internal/json"
 )
@@ -59,20 +60,32 @@ func (b *Bot) UpdatesViaWebhook(
 
 	updatesChan := make(chan Update, wh.updateChanBuffer)
 
-	err = registerHandler(func(ctx context.Context, data []byte) error {
+	// Ensures that the update chan is not closed while handlers are sending to it
+	var updatesLock sync.RWMutex
+
+	err = registerHandler(func(handlerCtx context.Context, data []byte) error {
 		b.log.Debugf("Webhook request with data: %s", string(data))
 
 		var update Update
-		err = json.Unmarshal(data, &update)
-		if err != nil {
-			b.log.Errorf("Webhook decoding error: %s", err)
-			return fmt.Errorf("telego: webhook decoding update: %w", err)
+		if decodeErr := json.Unmarshal(data, &update); decodeErr != nil {
+			b.log.Errorf("Webhook decoding error: %s", decodeErr)
+			return fmt.Errorf("telego: webhook decoding update: %w", decodeErr)
+		}
+
+		updatesLock.RLock()
+		defer updatesLock.RUnlock()
+
+		// Update chan may be already closed
+		if ctx.Err() != nil {
+			return fmt.Errorf("telego: webhook stopped: %w", ctx.Err())
 		}
 
 		select {
 		case <-ctx.Done():
-			return fmt.Errorf("telego: webhook handler context: %w", ctx.Err())
-		case updatesChan <- update.WithContext(ctx):
+			return fmt.Errorf("telego: webhook stopped: %w", ctx.Err())
+		case <-handlerCtx.Done():
+			return fmt.Errorf("telego: webhook handler context: %w", handlerCtx.Err())
+		case updatesChan <- update.WithContext(handlerCtx):
 			return nil
 		}
 	})
@@ -83,6 +96,10 @@ func (b *Bot) UpdatesViaWebhook(
 
 	go func() {
 		<-ctx.Done()
+
+		updatesLock.Lock()
+		defer updatesLock.Unlock()
+
 		b.running.Store(runningNone)
 		close(updatesChan)
 	}()
