@@ -2,6 +2,7 @@ package telego
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -158,6 +159,39 @@ func TestBot_UpdatesViaWebhook(t *testing.T) {
 		case <-time.After(timeout):
 			t.Fatalf("Timeout")
 		}
+	})
+
+	t.Run("concurrent_use", func(t *testing.T) {
+		const updatesCount = 10
+
+		b, err := NewBot(validToken, WithDiscardLogger())
+		require.NoError(t, err)
+
+		var webhookHandler WebhookHandler
+		updates, err := b.UpdatesViaWebhook(t.Context(), func(handler WebhookHandler) error {
+			webhookHandler = handler
+			return nil
+		})
+		require.NoError(t, err)
+
+		run := make(chan struct{})
+
+		wg := &sync.WaitGroup{}
+		for range updatesCount {
+			wg.Go(func() {
+				<-run
+				assert.NoError(t, webhookHandler(t.Context(), []byte(`{"update_id":1}`)))
+			})
+			wg.Go(func() {
+				<-run
+				assert.Error(t, webhookHandler(t.Context(), []byte(`invalid`)))
+			})
+		}
+
+		close(run)
+		wg.Wait()
+
+		assert.Len(t, updates, updatesCount)
 	})
 }
 
